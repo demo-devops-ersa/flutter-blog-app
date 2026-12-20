@@ -1,26 +1,16 @@
-name: CI/CD (Testing)
+name: CI/CD (Production)
 
 on:
   push:
-    branches: [testing]
+    branches: [master]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  quality-and-security:
-    uses: ./.github/workflows/quality-security.yaml
-    permissions:
-      contents: read
-      pull-requests: write
-    with:
-      environment: testing
-    secrets: inherit
-
   build-android:
-    needs: quality-and-security
-    environment: testing
+    environment: production
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -43,12 +33,11 @@ jobs:
       - run: flutter build apk --release --dart-define=API_BASE_URL=${{ vars.API_BASE_URL || 'http://localhost:8080' }}
       - uses: actions/upload-artifact@v4
         with:
-          name: android-apk-testing
+          name: android-apk
           path: build/app/outputs/flutter-apk/app-release.apk
 
   build-ios:
-    needs: quality-and-security
-    environment: testing
+    environment: production
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
@@ -72,5 +61,47 @@ jobs:
           zip -r flutter-blog-app-unsigned.ipa Payload
       - uses: actions/upload-artifact@v4
         with:
-          name: ios-ipa-testing
+          name: ios-ipa
           path: flutter-blog-app-unsigned.ipa
+
+  release:
+    needs: [build-android, build-ios]
+    environment: production
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Generate release tag
+        id: version
+        run: |
+          SHORT_SHA=$(git rev-parse --short HEAD)
+          DDMMYY=$(date -u +%d%m%y)
+          echo "tag=production-${DDMMYY}-${SHORT_SHA}" >> "$GITHUB_OUTPUT"
+
+      - name: Create Git Tag and GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: Release ${{ steps.version.outputs.tag }}
+          prerelease: false
+          generate_release_notes: true
+          body: |
+            ## 🚀 Production Release — `flutter-blog-app`
+
+            | Metadata | Detail |
+            | :--- | :--- |
+            | **Environment** | `production` |
+            | **Release Tag** | `${{ steps.version.outputs.tag }}` |
+            | **Commit** | `${{ github.sha }}` |
+
+            ### 📱 Build Artifacts
+            - **Android**: `app-release.apk`
+            - **iOS (Unsigned)**: `flutter-blog-app-unsigned.ipa`
+          files: |
+            artifacts/android-apk/app-release.apk
+            artifacts/ios-ipa/flutter-blog-app-unsigned.ipa
