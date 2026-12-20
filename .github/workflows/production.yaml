@@ -9,7 +9,17 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  quality-and-security:
+    uses: ./.github/workflows/quality-security.yaml
+    permissions:
+      contents: read
+      pull-requests: write
+    with:
+      environment: production
+    secrets: inherit
+
   build-android:
+    needs: quality-and-security
     environment: production
     runs-on: ubuntu-latest
     steps:
@@ -37,6 +47,7 @@ jobs:
           path: build/app/outputs/flutter-apk/app-release.apk
 
   build-ios:
+    needs: quality-and-security
     environment: production
     runs-on: macos-latest
     steps:
