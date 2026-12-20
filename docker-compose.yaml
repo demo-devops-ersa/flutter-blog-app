@@ -1,0 +1,10 @@
+services:
+  flutter:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8082:8082"
+    command: >
+      flutter run -d web-server --web-hostname=0.0.0.0 --web-port=8082
+      --dart-define=API_BASE_URL=${API_BASE_URL:-http://localhost:8080}
