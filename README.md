@@ -19,8 +19,11 @@ docker compose run --rm flutter flutter test
 
 ## CI/CD (GitHub Actions)
 
-Saat push ke branch `development`, `testing`, `staging`, atau `master`:
-1. `test`: Menjalankan `flutter analyze` dan `flutter test`.
-2. `build-android`: Build release APK (`app-release.apk`) sesuai environment (`API_BASE_URL` dari GitHub Environment variable).
-3. `build-ios`: Build iOS di `macos-latest` (`--no-codesign`) dan membungkus `flutter-blog-app-unsigned.ipa`.
-4. `release`: Membuat Git Tag & GitHub Release dengan file `.apk` & `.ipa` terlampir, menggunakan tag terpisah per environment (`vYYYY.MM.DD-<short-sha>-<branch>` sebagai prerelease untuk non-`master`, dan `vYYYY.MM.DD-<short-sha>` untuk `master`).
+Workflow dipisah per environment di `.github/workflows/` dan berjalan otomatis saat `push` (langsung build Android & iOS dengan `API_BASE_URL` dari GitHub Environment variable, serta `cancel-in-progress: true`):
+
+| Branch | Environment | Workflow | Output | GitHub Release |
+| :--- | :--- | :--- | :--- | :--- |
+| `development` | `development` | `.github/workflows/development.yaml` | Artifact `android-apk-development` & `ios-ipa-development` | - |
+| `testing` | `testing` | `.github/workflows/testing.yaml` | Artifact `android-apk-testing` & `ios-ipa-testing` | - |
+| `staging` | `staging` | `.github/workflows/staging.yaml` | Artifact `android-apk-staging` & `ios-ipa-staging` | - |
+| `master` | `production` | `.github/workflows/production.yaml` | Artifact `android-apk` & `ios-ipa` | `production-<ddmmyy>-<shortsha>` (`.apk` & `.ipa` terlampir) |
