@@ -4,3 +4,5 @@ build/
 .env
 *.apk
 *.ipa
+reports/
+.scannerwork/
