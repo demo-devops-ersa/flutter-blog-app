@@ -27,3 +27,4 @@ Workflow dipisah per environment (`cicd-{env}.yaml`) dan per scope kualitas/keam
 | `testing` | `testing` | `.github/workflows/cicd-testing.yaml` | Artifact `android-apk-testing` & `ios-ipa-testing` | - |
 | `staging` | `staging` | `.github/workflows/cicd-staging.yaml` | Artifact `android-apk-staging` & `ios-ipa-staging` | - |
 | `master` | `production` | `.github/workflows/cicd-production.yaml` | Artifact `android-apk` & `ios-ipa` | `production-<ddmmyy>-<shortsha>` (`.apk` & `.ipa` terlampir) |
+
